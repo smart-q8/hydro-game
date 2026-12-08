@@ -33,7 +33,6 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .top h1{font-family:var(--display);font-weight:400;font-size:26px;line-height:1;flex:1;min-width:150px;color:var(--ink)}
 .top h1 span{color:var(--water)}
 .pill{background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;font-weight:800;font-size:14px;display:flex;gap:5px;align-items:center}
-.pill[hidden]{display:none}#vis{order:9;color:var(--soft);font-size:13px}
 .coin{width:14px;height:14px;border-radius:50%;background:var(--amber);box-shadow:inset 0 0 0 2px #d98a22;display:inline-block}
 .speed{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
 .speed button{padding:3px 10px;font-weight:800;font-size:13px}
@@ -41,7 +40,6 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 <header class="top">
   <h1>مزرعتي <span>المائية</span></h1>
-  <div class="pill" id="vis" hidden title="عدد الزوار"><svg viewBox="0 0 20 14" width="16" height="12" aria-hidden="true"><path d="M1 7q9-12 18 0q-9 12-18 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="7" r="2.8" fill="currentColor"/></svg><span>الزوار</span> <span class="num" id="visN">0</span></div>
   <div class="pill">اليوم <span class="num" id="day">1</span> · <span id="phase">صباح</span></div>
   <div class="pill"><i class="coin"></i><span class="num" id="coins">20</span></div>
   <div class="speed" role="group" aria-label="سرعة الوقت">
@@ -201,7 +199,7 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit
 .step button{width:36px;height:36px}
 .sheet{padding-bottom:max(24px,env(safe-area-inset-bottom))}.sheet .x{min-height:36px}.btn,.opt{min-height:44px}
 @media (max-width:599px){
- .app{gap:7px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.top h1{font-size:22px;flex:1 1 calc(100% - 130px);min-width:0}#vis{order:0;font-size:12px;padding:2px 9px}.top{gap:6px}.speed button{min-height:30px}.mission{padding:5px 12px}.adv{padding:5px 12px;min-height:48px}.adv p{font-size:14px;line-height:1.3}.acts button{padding:4px 2px}.acts i{font-size:20px}
+ .app{gap:7px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.top h1{font-size:22px}.top{gap:6px}.speed button{min-height:30px}.mission{padding:5px 12px}.adv{padding:5px 12px;min-height:48px}.adv p{font-size:14px;line-height:1.3}.acts button{padding:4px 2px}.acts i{font-size:20px}
  .gauges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  .g{grid-template-columns:minmax(0,1fr);padding:6px 7px 8px;border-radius:12px}
  .gl{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn{display:none}
@@ -484,9 +482,9 @@ document.addEventListener('click',e=>{
   if(ok){S.coins+=10;sfx('coin');}else sfx('soft');$('#qx').innerHTML=`<b>${ok?PRAISE[S.quiz%PRAISE.length]+' إجابة صحيحة، +10 قطع.':'محاولة جيدة! الآن عرفت الجواب:'}</b> ${q[3]}`;return;}
  missions();greenCheck();render();
 });
-// عدّاد الزوار: يعمل على الموقع المنشور فقط، ويحسب الزيارة مرة واحدة لكل جلسة متصفح
-(function(){if(!/github\.io$/.test(location.hostname))return;let seen=null;try{seen=sessionStorage.getItem('hydro-visit');sessionStorage.setItem('hydro-visit','1')}catch(e){}
- fetch('https://abacus.jasoncameron.dev/'+(seen?'get':'hit')+'/smart-q8-hydro-game/visits').then(r=>r.json()).then(d=>{if(d&&d.value!=null){$('#visN').textContent=Number(d.value).toLocaleString('en');$('#vis').hidden=false;}}).catch(()=>{});})();
+// عدّاد زوار مخفي: يعمل على الموقع المنشور فقط، ويحسب الزيارة مرة واحدة لكل جلسة متصفح، ولا يعرض شيئًا في الصفحة
+(function(){if(!/github\.io$/.test(location.hostname))return;try{if(sessionStorage.getItem('hydro-visit'))return;sessionStorage.setItem('hydro-visit','1')}catch(e){}
+ fetch('https://abacus.jasoncameron.dev/hit/smart-q8-hydro-game/visits').catch(()=>{});})();
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem('hydro-farm-v1'))}catch(e){}
  S=d&&d.v?d:saved&&saved.v?saved:fresh();Q.forEach(q=>delete q.done);S.wasGreen=isGreen();render();loop();}
 window.claude?.hot?.snapshot(()=>S);
