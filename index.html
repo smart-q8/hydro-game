@@ -96,7 +96,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
     <rect x="16" y="152" width="328" height="13" rx="4" fill="#23403E"/>
     <g id="pots"></g>
   </svg>
-  <div class="nb"><button data-act="notebook">دفتري <span class="num" id="nbC">1/23</span></button><button data-act="help">كيف ألعب؟</button><button data-act="mute" id="muteB">الصوت يعمل</button></div>
+  <div class="nb"><button data-act="notebook">دفتري <span class="num" id="nbC">1/23</span></button><button data-act="help">كيف ألعب؟</button><button data-act="mute" id="muteB" aria-label="الصوت">🔊</button><button data-act="restart">↻ من جديد</button></div>
   <div id="fx"></div><div id="cheer" aria-hidden="true"></div>
 </section>
 
@@ -400,7 +400,7 @@ function render(){
  gauge('#g-tp',S.temp,12,34,18,24,S.temp.toFixed(0)+' <small>°C</small>');
  const [a,bad]=advice();$('#advTxt').textContent=a;$('#adv').className='adv'+(bad?' bad':'');
  const m=M[S.mission];$('#mNo').textContent=m?'المهمة '+(S.mission+1):'أحسنت!';$('#mTxt').textContent=m?m[0]:'أنهيت كل المهام. أنت مزارع مائي ماهر.';$('#mPay').textContent=m?'+'+m[1]:'★';
- $('#muteB').textContent=S.mute?'الصوت مغلق':'الصوت يعمل';$('#nbC').textContent=S.facts.length+'/'+F.length;$('#pumpB').setAttribute('aria-pressed',S.pump);$('#Lv').textContent=S.L;
+ $('#muteB').textContent=S.mute?'🔇':'🔊';$('#muteB').setAttribute('aria-label',S.mute?'الصوت مغلق، اضغط لتشغيله':'الصوت يعمل، اضغط لكتمه');$('#nbC').textContent=S.facts.length+'/'+F.length;$('#pumpB').setAttribute('aria-pressed',S.pump);$('#Lv').textContent=S.L;
  document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.speed==S.speed));
  try{localStorage.setItem('hydro-farm-v1',JSON.stringify(S))}catch(e){}
 }
@@ -437,8 +437,9 @@ const ACT={
  <p><b>النباتات تشرب وتأكل.</b> مع الأيام ينقص الماء وتقل المغذيات ويرتفع pH. أضف ما يلزم من الأزرار في الأسفل.</p>
  <p><b>اضغط على أي حوض</b> لتزرع بذرة، أو لترى حاجات النبتة وتحصدها. نبتة صحتها عالية تعطيك نجومًا وقطعًا أكثر، وبالقطع تشتري بذورًا جديدة.</p>
  <p><small>الأرقام هنا قريبة من أرقام المزارع الحقيقية، وتختلف قليلًا بحسب الصنف ومرحلة النمو. الوقت في اللعبة أسرع: اليوم يمر في ثوانٍ.</small></p>
- <div class="row"><button class="btn sec" data-act="reset">ابدأ مزرعة جديدة</button></div>`);},
- reset(e){if(e.dataset.sure){S=fresh();close();}else{e.dataset.sure=1;e.textContent='متأكد؟ اضغط مرة ثانية';e.className='btn warn';return 1;}},
+ <div class="row"><button class="btn sec" data-act="restart">ابدأ مزرعة جديدة</button></div>`);},
+ restart(){open('restart',`<h2>تبدأ مزرعة جديدة؟</h2><p>ستعود إلى اليوم الأول بخسّة واحدة و20 قطعة. تُمسح نباتاتك وقطعك ومهامك ودفتر المعلومات.</p><div class="row"><button class="btn warn" data-act="reset">نعم، ابدأ من جديد</button><button class="btn sec" data-act="close">لا، أكمل اللعب</button></div>`);},
+ reset(){const m=S.mute;S=fresh();S.mute=m;S.wasGreen=isGreen();sfx('plant');close();},
  close(){close();}
 };
 function open(kind,html,arg){sheetKind=kind;sheetArg=arg;$('#sheet').innerHTML='<button class="x" data-act="close">إغلاق</button>'+html;$('#back').classList.add('on');}
@@ -467,7 +468,7 @@ document.addEventListener('click',e=>{
  const D=t.dataset;
  if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(x){}}
  if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});
- if(D.act){if(ACT[D.act](t))return;if(D.act=='notebook'||D.act=='help'||D.act=='close')return;}
+ if(D.act){if(ACT[D.act](t))return;if(D.act=='notebook'||D.act=='help'||D.act=='close'||D.act=='restart'||D.act=='reset')return;}
  else if(D.speed!=null){S.speed=+D.speed;loop();}
  else if(D.pot!=null){const i=+D.pot;S.sel=i;render();return S.pots[i]?openPlant(i):openShop(i);}
  else if(D.plant){const d=K[D.plant],i=sheetArg;if(S.coins<d.price)return;S.coins-=d.price;
