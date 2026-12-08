@@ -483,7 +483,7 @@ document.addEventListener('click',e=>{
  missions();greenCheck();render();
 });
 // عدّاد زوار مخفي: يعمل على الموقع المنشور فقط، ويحسب الزيارة مرة واحدة لكل جلسة متصفح، ولا يعرض شيئًا في الصفحة
-(function(){if(!/github\.io$/.test(location.hostname))return;try{if(sessionStorage.getItem('hydro-visit'))return;sessionStorage.setItem('hydro-visit','1')}catch(e){}
+(function(){if(!/(github\.io|hydrogame\.net)$/.test(location.hostname))return;try{if(sessionStorage.getItem('hydro-visit'))return;sessionStorage.setItem('hydro-visit','1')}catch(e){}
  fetch('https://abacus.jasoncameron.dev/hit/smart-q8-hydro-game/visits').catch(()=>{});})();
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem('hydro-farm-v1'))}catch(e){}
  S=d&&d.v?d:saved&&saved.v?saved:fresh();Q.forEach(q=>delete q.done);S.wasGreen=isGreen();render();loop();}
