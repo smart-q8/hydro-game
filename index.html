@@ -188,13 +188,18 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 <style>
 /* لمس: لا تكبير بالنقر المزدوج ولا تحديد نص، واحترام حواف الشاشة */
+/* الصفحة كلها بارتفاع الشاشة: المشهد ينكمش ليبقى كل شيء ظاهرًا دون تمرير */
+.app{height:100vh;height:100dvh;min-height:500px}
+.app>*{flex:none}
+.scene{position:relative;aspect-ratio:360/290;flex:0 1 auto;min-height:140px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
 body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 .app{padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .speed button{min-height:34px;padding:3px 12px}.nb button{min-height:32px}
 .step button{width:36px;height:36px}
 .sheet{padding-bottom:max(24px,env(safe-area-inset-bottom))}.sheet .x{min-height:36px}.btn,.opt{min-height:44px}
 @media (max-width:599px){
- .app{gap:8px}.top h1{font-size:24px}
+ .app{gap:7px;padding-bottom:max(10px,env(safe-area-inset-bottom))}.top h1{font-size:22px}.top{gap:6px}.speed button{min-height:30px}.mission{padding:5px 12px}.adv{padding:5px 12px;min-height:48px}.adv p{font-size:14px;line-height:1.3}.acts button{padding:4px 2px}.acts i{font-size:20px}
  .gauges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  .g{grid-template-columns:minmax(0,1fr);padding:6px 7px 8px;border-radius:12px}
  .gl{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn{display:none}
@@ -207,14 +212,14 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit
  .gauges{grid-template-columns:repeat(4,minmax(0,1fr))}.g{grid-template-columns:minmax(0,1fr)}.gs{justify-self:start}.pn{display:none}.gv small{font-size:12px}
  .adv p{font-size:19px}.mission{padding:12px 16px}
 }
-@media (min-width:760px) and (orientation:landscape){
- .app{max-width:1120px;font-size:17px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;
+@media (min-width:560px) and (orientation:landscape){
+ .app{height:auto;min-height:0;max-width:1120px;font-size:17px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;
   grid-template-areas:"top top" "scene mission" "scene adv" "scene gauges" "scene ctl" "scene acts" "scene .";gap:12px 20px;align-items:start;
   padding:max(16px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
  .top{grid-area:top}.mission{grid-area:mission}.scene{grid-area:scene;background:#DDF1F5}.adv{grid-area:adv}.gauges{grid-area:gauges}.ctl{grid-area:ctl}.acts{grid-area:acts}
- .scene svg{max-height:calc(100dvh - 110px)}
+ .scene{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}
 }
-@media (min-width:600px) and (orientation:portrait),(min-width:760px) and (orientation:landscape){
+@media (min-width:600px) and (orientation:portrait),(min-width:760px) and (min-height:521px) and (orientation:landscape){
  .top h1{font-size:36px}.pill{font-size:16px;padding:5px 14px}.speed button{font-size:15px;min-height:40px;padding:4px 16px}
  .nb button{font-size:15px;min-height:38px;padding:4px 14px}
  .gv{font-size:32px}.gl{font-size:14px}.gs{font-size:13px}
@@ -222,6 +227,15 @@ body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit
  .acts button{font-size:14px;padding:10px 4px 8px}.acts i{font-size:30px}.acts small{font-size:12px}
  #cheer{font-size:64px}
  .back{align-items:center}.sheet{max-width:580px;border-radius:22px;max-height:88%;font-size:17px}
+}
+@media (min-width:560px) and (max-height:520px) and (orientation:landscape){
+ .app{font-size:14px;gap:6px 14px;padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+ .top h1{font-size:20px}.speed button{min-height:28px}.mission{padding:4px 10px}.adv{padding:4px 10px;min-height:40px}.adv p{font-size:13px;line-height:1.3}.adv svg{width:26px;height:30px}
+ .scene{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px)}
+ .gauges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.g{grid-template-columns:minmax(0,1fr);padding:4px 7px 7px;border-radius:12px}
+ .gl{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn{display:none}.gs{justify-self:start;font-size:10.5px;padding:0 6px}.gv{font-size:18px}.gv small{display:none}
+ .ctl>div,.ctl>button{font-size:12.5px;padding:3px 8px}.step button{width:30px;height:30px}
+ .acts button{padding:3px 2px;font-size:11.5px}.acts i{font-size:18px}.acts small{display:none}
 }
 </style>
 <div class="toast" id="toast" role="status"><b id="tT">معلومة جديدة</b><span id="tX"></span></div>
@@ -374,7 +388,7 @@ function advice(){const A=alive();
 function render(){
  const ph=S.t%4,on=ph*6<S.L;
  $('#day').textContent=Math.floor(S.t/4)+1;$('#phase').textContent=PHN[ph];$('#coins').textContent=S.coins;
- $('#sky').setAttribute('fill',SKY[ph]);$('#glow').setAttribute('opacity',on?.6:0);$('#lamp').setAttribute('fill',on?'#FFE98A':'#33383C');
+ $('#sky').setAttribute('fill',SKY[ph]);$('.scene').style.background=SKY[ph];$('#glow').setAttribute('opacity',on?.6:0);$('#lamp').setAttribute('fill',on?'#FFE98A':'#33383C');
  const top=266-S.water*.96;$('#water').setAttribute('y',top);$('#water').setAttribute('height',Math.max(0,267-top));$('#wtop').setAttribute('y',top);
  $('#water').setAttribute('fill',mix('#2FA8C7','#B9A24A',clamp(S.ec/6,0,.5)));
  $('#bub').style.display=S.pump&&S.water>12?'':'none';$('#pled').setAttribute('fill',S.pump?'#6BE38A':'#E4572E');
