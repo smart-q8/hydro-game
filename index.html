@@ -482,6 +482,9 @@ document.addEventListener('click',e=>{
   if(ok){S.coins+=10;sfx('coin');}else sfx('soft');$('#qx').innerHTML=`<b>${ok?PRAISE[S.quiz%PRAISE.length]+' إجابة صحيحة، +10 قطع.':'محاولة جيدة! الآن عرفت الجواب:'}</b> ${q[3]}`;return;}
  missions();greenCheck();render();
 });
+// عدّاد زوار مخفي: يعمل على الموقع المنشور فقط، ويحسب الزيارة مرة واحدة لكل جلسة متصفح، ولا يعرض شيئًا في الصفحة
+(function(){if(!/github\.io$/.test(location.hostname))return;try{if(sessionStorage.getItem('hydro-visit'))return;sessionStorage.setItem('hydro-visit','1')}catch(e){}
+ fetch('https://abacus.jasoncameron.dev/hit/smart-q8-hydro-game/visits').catch(()=>{});})();
 function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem('hydro-farm-v1'))}catch(e){}
  S=d&&d.v?d:saved&&saved.v?saved:fresh();Q.forEach(q=>delete q.done);S.wasGreen=isGreen();render();loop();}
 window.claude?.hot?.snapshot(()=>S);
