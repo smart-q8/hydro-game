@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مزرعتي المائية</title>
+<meta name="claude:search" content="لعبة تعليمية عربية للأطفال عن الزراعة المائية (هيدروبونيك). يدير اللاعب خزان زراعة مائية حقيقي القياسات: يضبط pH وتركيز المغذيات EC ومستوى الماء والحرارة والهواء والإضاءة، يزرع الخس والريحان والطماطم ويحصدها، ويجمع معلومات علمية ويجيب عن أسئلة، مع أصوات وعبارات تشجيع. Hydroponics farm simulation game for kids.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+/* خطة التصميم: بيت زجاجي نهاري. مشهد الخزان هو البطل، وحوله أجهزة قياس تشبه الأجهزة الحقيقية. */
+:root{color-scheme:light;--glass:#E6F2EC;--panel:#FBFEFC;--ink:#0E3B39;--soft:#5B7F7A;--water:#2FA8C7;--leaf:#3FA34D;--amber:#F2A541;--alert:#E4572E;--line:#C9DED6;
+--display:'Lalezar','Baloo Bhaijaan 2',Tahoma,sans-serif;--body:'Baloo Bhaijaan 2',Tahoma,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--glass);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;padding:10px 16px 28px;display:flex;flex-direction:column;gap:10px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<style>
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.top h1{font-family:var(--display);font-weight:400;font-size:26px;line-height:1;flex:1;min-width:150px;color:var(--ink)}
+.top h1 span{color:var(--water)}
+.pill{background:var(--panel);border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;font-weight:800;font-size:14px;display:flex;gap:5px;align-items:center}
+.coin{width:14px;height:14px;border-radius:50%;background:var(--amber);box-shadow:inset 0 0 0 2px #d98a22;display:inline-block}
+.speed{display:flex;border:1.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
+.speed button{padding:3px 10px;font-weight:800;font-size:13px}
+.speed button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<header class="top">
+  <h1>مزرعتي <span>المائية</span></h1>
+  <div class="pill">اليوم <span class="num" id="day">1</span> · <span id="phase">صباح</span></div>
+  <div class="pill"><i class="coin"></i><span class="num" id="coins">20</span></div>
+  <div class="speed" role="group" aria-label="سرعة الوقت">
+    <button data-speed="0" aria-pressed="false">إيقاف</button>
+    <button data-speed="1" aria-pressed="true">عادي</button>
+    <button data-speed="2" aria-pressed="false">سريع</button>
+  </div>
+</header>
+
+<style>
+.mission{background:var(--ink);color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:10px;align-items:center;font-weight:600}
+.mission b{font-family:var(--display);font-weight:400;color:var(--amber);font-size:16px;white-space:nowrap}
+.mission span{flex:1}
+.mission em{font-style:normal;background:rgba(255,255,255,.14);border-radius:99px;padding:1px 9px;font-size:13px;white-space:nowrap}
+</style>
+<div class="mission"><b id="mNo">المهمة 1</b><span id="mTxt">اجعل كل القياسات خضراء</span><em id="mPay">+10</em></div>
+
+<style>
+.scene{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+.scene svg{display:block;width:100%;height:auto;touch-action:manipulation}
+#sky,#glow{transition:fill .8s,opacity .8s}
+.bub circle{animation:rise 2.4s linear infinite}
+.bub circle:nth-child(2){animation-delay:.5s}.bub circle:nth-child(3){animation-delay:1s}.bub circle:nth-child(4){animation-delay:1.5s}.bub circle:nth-child(5){animation-delay:2s}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-70px);opacity:0}}
+.ready{animation:hop .8s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-5px)}}
+.hit{cursor:pointer}
+#cheer{position:absolute;inset-inline:0;top:34%;text-align:center;font-family:var(--display);font-size:44px;line-height:1;color:var(--amber);-webkit-text-stroke:1.5px #fff;text-shadow:0 3px 0 var(--ink);pointer-events:none;opacity:0}
+#cheer.on{animation:cheer 1.6s ease-out}
+@keyframes cheer{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.15)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
+#fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#fx i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.7s ease-in forwards}
+@keyframes fall{to{transform:translateY(340px) rotate(540deg);opacity:.2}}
+.nb{position:absolute;top:8px;inset-inline-start:8px;display:flex;gap:6px}
+.nb button{background:rgba(255,255,255,.92);border:1.5px solid var(--line);border-radius:99px;padding:3px 11px;font-weight:800;font-size:13px}
+</style>
+<section class="scene" aria-label="خزان الزراعة المائية">
+  <svg viewBox="0 0 360 290" id="svg" role="img" aria-label="أربعة أحواض فوق خزان ماء مغذٍّ">
+    <rect id="sky" width="360" height="290" fill="#DDF1F5"/>
+    <g stroke="#fff" stroke-opacity=".55" stroke-width="2"><path d="M90 0V290M180 0V290M270 0V290M0 96H360"/></g>
+    <polygon id="glow" points="46,18 314,18 350,152 10,152" fill="#FFF6C9" opacity=".55"/>
+    <path d="M70 0V8M290 0V8" stroke="#333" stroke-width="1.5"/>
+    <rect id="lamp" x="40" y="8" width="280" height="10" rx="5" fill="#33383C"/>
+    <rect x="0" y="270" width="360" height="20" fill="#B9A58A"/><rect x="0" y="270" width="360" height="4" fill="#9C8868"/>
+    <rect x="24" y="160" width="312" height="110" rx="10" fill="#fff" fill-opacity=".45" stroke="#8FB7B0" stroke-width="2"/>
+    <rect id="water" x="27" y="184" width="306" height="83" rx="7" fill="#2FA8C7" fill-opacity=".62"/>
+    <rect id="wtop" x="27" y="184" width="306" height="3" fill="#fff" fill-opacity=".6"/>
+    <g fill="#0E3B39" font-size="8" font-family="sans-serif" opacity=".55"><path d="M330 170h-6M330 194h-6M330 218h-6M330 242h-6" stroke="#0E3B39"/><text x="318" y="173" text-anchor="end">100</text><text x="318" y="221" text-anchor="end">50</text></g>
+    <path d="M180 258V274H346V238" fill="none" stroke="#7E8A8C" stroke-width="2.5"/>
+    <rect x="336" y="222" width="20" height="18" rx="4" fill="#33383C"/><circle id="pled" cx="346" cy="231" r="3" fill="#6BE38A"/>
+    <rect x="164" y="254" width="32" height="8" rx="4" fill="#9AA6A8"/>
+    <g class="bub" id="bub" fill="#fff"><circle cx="168" cy="252" r="2.5"/><circle cx="176" cy="252" r="2"/><circle cx="183" cy="252" r="3"/><circle cx="190" cy="252" r="2"/><circle cx="180" cy="252" r="1.8"/></g>
+    <g id="roots"></g>
+    <rect x="16" y="152" width="328" height="13" rx="4" fill="#23403E"/>
+    <g id="pots"></g>
+  </svg>
+  <div class="nb"><button data-act="notebook">دفتري <span class="num" id="nbC">1/23</span></button><button data-act="help">كيف ألعب؟</button><button data-act="mute" id="muteB">الصوت يعمل</button></div>
+  <div id="fx"></div><div id="cheer" aria-hidden="true"></div>
+</section>
+
+<style>
+.adv{display:flex;gap:10px;align-items:center;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;min-height:54px}
+.adv svg{flex:none;width:34px;height:40px}
+.adv p{font-weight:600}
+.adv.bad{border-color:var(--alert);background:#FFF3EE}
+</style>
+<div class="adv" id="adv">
+  <svg viewBox="0 0 34 40" aria-hidden="true"><path d="M17 2C17 2 3 18 3 26a14 14 0 0 0 28 0C31 18 17 2 17 2Z" fill="#2FA8C7"/><circle cx="12" cy="24" r="2.2" fill="#0E3B39"/><circle cx="22" cy="24" r="2.2" fill="#0E3B39"/><path d="M12 30q5 4 10 0" stroke="#0E3B39" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  <p id="advTxt">أنا قطرة، مساعدتك. رقم pH مرتفع قليلًا، أضف قطرات «خفض pH».</p>
+</div>
+
+<style>
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{background:#13302F;color:#DFF5EC;border-radius:14px;padding:8px 12px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}
+.gl{font-size:12.5px;font-weight:600;opacity:.85}
+.gs{font-size:12px;font-weight:800;border-radius:99px;padding:0 8px;background:#2E8B57;color:#fff}
+.g.low .gs,.g.high .gs{background:var(--alert)}
+.gv{grid-column:1/-1;font-family:'Courier New',monospace;font-weight:700;font-size:26px;line-height:1.1;direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:#B8FFD0;text-shadow:0 0 8px rgba(120,255,170,.35)}
+.gv small{font-size:13px;opacity:.7;font-weight:400}
+.g.low .gv,.g.high .gv{color:#FFC2AE;text-shadow:none}
+.gb{grid-column:1/-1;position:relative;height:8px;border-radius:99px;background:#345352;direction:ltr;margin-top:3px}
+.gz{position:absolute;top:0;bottom:0;background:#4CC777;border-radius:99px}
+.gm{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:#fff;transform:translateX(-2px);transition:left .5s}
+</style>
+<section class="gauges" aria-label="أجهزة القياس">
+  <div class="g" id="g-ph"><div class="gl">الحموضة pH</div><div class="gs">مرتفع</div><div class="gv">6.8</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+  <div class="g" id="g-ec"><div class="gl" id="ecL">المغذيات EC</div><div class="gs">مثالي</div><div class="gv">1.1</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+  <div class="g" id="g-wl"><div class="gl">مستوى الماء</div><div class="gs">مثالي</div><div class="gv">85</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+  <div class="g" id="g-tp"><div class="gl">حرارة الماء</div><div class="gs">مثالي</div><div class="gv">21</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+</section>
+
+<style>
+.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.acts button{background:var(--panel);border:1.5px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:800;font-size:12px;line-height:1.2}
+.acts button:active{transform:translateY(2px);border-bottom-width:2px}
+.acts i{font-style:normal;font-size:22px;line-height:1.2}
+.acts small{font-weight:400;font-size:10.5px;color:var(--soft)}
+.ctl{display:grid;grid-template-columns:1fr 1.25fr;gap:8px}
+.ctl>div,.ctl>button{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:7px 10px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sw{width:38px;height:22px;border-radius:99px;background:#C3CFCB;position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+[aria-pressed=true] .sw{background:var(--leaf)}[aria-pressed=true] .sw::after{inset-inline-start:19px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:18px;line-height:1}
+</style>
+<section class="ctl">
+  <button id="pumpB" data-act="pump" aria-pressed="true"><span>مضخة الهواء</span><i class="sw"></i></button>
+  <div><span>مؤقّت الضوء</span><span class="step"><button data-act="Lm" aria-label="أقل">−</button><span><span class="num" id="Lv">14</span> ساعة</span><button data-act="Lp" aria-label="أكثر">+</button></span></div>
+</section>
+<section class="acts" aria-label="الإضافات">
+  <button data-act="water"><i>💧</i>ماء عذب<small>يخفّف التركيز</small></button>
+  <button data-act="nutr"><i>🧪</i>مغذيات<small>ترفع EC</small></button>
+  <button data-act="phd"><i>🍋</i>خفض pH<small>حمض</small></button>
+  <button data-act="phu"><i>🧂</i>رفع pH<small>قاعدة</small></button>
+  <button data-act="ice"><i>🧊</i>تبريد<small>قارورة ثلج</small></button>
+</section>
+
+<style>
+.toast{position:fixed;inset-inline:16px;top:12px;max-width:448px;margin:0 auto;background:#FFF8E1;border:2px solid var(--amber);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(14,59,57,.22);z-index:30;transform:translateY(-160%);transition:transform .35s;cursor:pointer}
+.toast.on{transform:none}
+.toast b{font-family:var(--display);font-weight:400;font-size:17px;color:#B86A00;display:block}
+.back{position:fixed;inset:0;background:rgba(14,59,57,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.back.on{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:480px;max-height:86%;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 24px;display:flex;flex-direction:column;gap:10px}
+.sheet h2{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.1;text-wrap:balance}
+.sheet .x{align-self:flex-end;background:var(--glass);border-radius:99px;padding:2px 14px;font-weight:800;margin-bottom:-6px}
+.btn{background:var(--leaf);color:#fff;border-radius:12px;padding:8px 16px;font-weight:800;border-bottom:4px solid #2c7a38}
+.btn.sec{background:var(--glass);color:var(--ink);border-bottom-color:var(--line)}
+.btn.warn{background:var(--alert);border-bottom-color:#b23f1c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seed{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+.seed b{font-size:17px}.seed small{color:var(--soft);grid-column:1}
+.seed .btn{grid-row:1/3;grid-column:2}
+.need{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}
+.need i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;background:var(--leaf)}
+.need i.no{background:var(--alert)}
+.need small{color:var(--soft)}
+.bar{height:10px;border-radius:99px;background:var(--glass);overflow:hidden}.bar i{display:block;height:100%;background:var(--leaf);border-radius:99px}
+.fact{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px}
+.fact.lock{color:var(--soft);border-style:dashed;text-align:center}
+.opt{display:block;width:100%;text-align:start;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600;background:#fff}
+.opt.ok{background:#DDF5E3;border-color:var(--leaf)}.opt.no{background:#FFE6DD;border-color:var(--alert)}
+.stars{font-size:26px;letter-spacing:3px;color:var(--amber);direction:ltr}
+.stars s{text-decoration:none;color:var(--line)}
+</style>
+<div class="toast" id="toast" role="status"><b id="tT">معلومة جديدة</b><span id="tX"></span></div>
+<div class="back" id="back"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+</div>
+<script>
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const K={
+ lettuce:{n:'خس',days:30,ec:[0.8,1.4],li:[12,16],price:0,pay:20,c:'#7BC950',tip:'ورقي وسريع، أفضل بداية'},
+ basil:{n:'ريحان',days:28,ec:[1.0,1.6],li:[14,16],price:15,pay:35,c:'#3FA34D',tip:'عطري يحب النهار الطويل'},
+ mint:{n:'نعناع',days:35,ec:[2.0,2.4],li:[12,16],price:25,pay:50,c:'#2E8B57',tip:'يحب مغذيات أقوى من الخس'},
+ straw:{n:'فراولة',days:60,ec:[1.0,1.5],li:[12,16],price:45,pay:90,c:'#4C9A3F',tip:'تزهر ثم تثمر، تحتاج صبرًا'},
+ cucumber:{n:'خيار',days:55,ec:[1.7,2.5],li:[14,18],price:60,pay:120,c:'#4FAE4A',tip:'متسلّق سريع يشرب كثيرًا'},
+ tomato:{n:'طماطم كرزية',days:70,ec:[2.0,3.5],li:[14,18],price:80,pay:160,c:'#3D9442',tip:'مثمرة تحتاج تركيزًا عاليًا وضوءًا طويلًا'}
+};
+const F=[
+'الزراعة المائية تعني زراعة النبات بلا تربة. الجذور تأخذ غذاءها من ماء مذابة فيه أملاح مغذية.',
+'الزراعة المائية قد توفّر حتى 90% من الماء مقارنة بالتربة، لأن الماء يدور ويُستخدم من جديد.',
+'pH مقياس من 0 إلى 14 يخبرنا هل الماء حمضي أم قلوي. الرقم 7 متعادل، وعصير الليمون نحو 2.',
+'أغلب النباتات المائية تحب pH بين 5.5 و6.5. خارج هذا المجال لا تستطيع الجذور امتصاص بعض العناصر حتى لو كانت موجودة في الماء.',
+'جهاز EC يقيس سهولة مرور الكهرباء في الماء. كلما زادت الأملاح المغذية ارتفع الرقم.',
+'إضافة ماء عذب تخفّف تركيز المغذيات، مثلما يخفّ طعم العصير حين تضيف إليه ماء.',
+'الجذور تتنفس! تحتاج أكسجينًا مذابًا في الماء، ولهذا نضع مضخة هواء وحجرًا فوّارًا في الخزان.',
+'الماء الدافئ يحمل أكسجينًا أقل من الماء البارد، لذلك نبقي حرارة المحلول بين 18 و24 درجة مئوية.',
+'النبات يصنع غذاءه من الضوء والماء وثاني أكسيد الكربون. هذه العملية اسمها البناء الضوئي.',
+'كثير من النباتات تحتاج ساعات ظلام لتنظّم نموها، لذلك يستخدم المزارعون مؤقّتًا يشغّل الضوء ويطفئه.',
+'أشهر ثلاثة عناصر غذائية: النيتروجين للأوراق، والفوسفور للجذور والأزهار، والبوتاسيوم للثمار. رمزها N-P-K.',
+'تُباع مغذيات الزراعة المائية غالبًا في عبوتين A و B، لأن بعض الأملاح تتكتل إذا اختلطت وهي مركّزة.',
+'الخس المائي يجهز للحصاد بعد 30 إلى 45 يومًا تقريبًا.',
+'كرات الطين المنفوخ تثبّت النبتة في السلة وتترك فراغات يدخل منها الهواء إلى الجذور.',
+'الجذور السليمة بيضاء. إذا صارت بنية ولزجة فهذا تعفّن، وسببه غالبًا قلة الأكسجين أو سخونة الماء.',
+'نغطي الخزان حتى لا يصل الضوء إلى الماء، فالضوء مع المغذيات يجعل الطحالب تنمو.',
+'هذا الخزان من نوع «الطوف العميق» DWC: الجذور تتدلى في ماء مهوّى. وهناك نظام NFT يجري فيه غشاء رقيق من الماء تحت الجذور.',
+'الطماطم تحتاج تركيز مغذيات أعلى بكثير من الخس، لذلك يصعب أن يعيشا سعيدين في خزان واحد.',
+'حين يمتص النبات غذاءه يتغير pH الماء شيئًا فشيئًا، ويرتفع في الغالب. لهذا نقيسه كل يوم.',
+'أزهار الطماطم والفراولة تحتاج تلقيحًا. داخل البيوت الزجاجية يهز المزارع الأزهار برفق أو يستعين بالنحل الطنّان.',
+'رواد الفضاء زرعوا خسًا أحمر وأكلوه على محطة الفضاء الدولية عام 2015.',
+'في الزراعة العمودية تُرصّ النباتات في طوابق، فتنتج غذاء كثيرًا في مساحة صغيرة.',
+'في البلدان الحارة يبرّد المزارعون المحلول بجهاز تبريد الماء، أو يعزلون الخزان عن الشمس.'
+];
+const FQ={plant:[1,14,17],water:[6,2],nutr:[5,11,12],ph:[3,4,19],pump:[7,15],ice:[8,23],light:[9,10],harvest:[13,22,21],mix:[18],time:[16,20]};
+const Q=[
+['ما مجال pH المناسب لأغلب النباتات المائية؟',['من 2 إلى 3','من 5.5 إلى 6.5','من 9 إلى 10'],1,'خارج 5.5–6.5 يصعب على الجذور امتصاص الغذاء.'],
+['ماذا يحدث لتركيز المغذيات إذا أضفنا ماء عذبًا؟',['يزيد','يقل','لا يتغير'],1,'الماء العذب يخفّف المحلول فينخفض EC.'],
+['لماذا نشغّل مضخة الهواء؟',['لتبريد الغرفة','لتعطي الجذور أكسجينًا','لتلوين الماء'],1,'الجذور تتنفس الأكسجين المذاب في الماء.'],
+['ماذا يقيس جهاز EC؟',['حرارة الماء','كمية الأملاح المغذية','عدد الأوراق'],1,'كلما زادت الأملاح مرّت الكهرباء أسهل.'],
+['أي ماء يحمل أكسجينًا أكثر؟',['الماء البارد','الماء الحار','لا فرق بينهما'],0,'لهذا نبرّد المحلول في الأيام الحارة.'],
+['أي عنصر يساعد الأوراق الخضراء على النمو؟',['النيتروجين','الذهب','الهيليوم'],0,'النيتروجين هو حرف N في N-P-K.'],
+['لماذا نغطي خزان الماء؟',['حتى لا تنمو الطحالب','ليصير أثقل','ليسخن الماء'],0,'الطحالب تحتاج الضوء، فنحجبه عنها.'],
+['من أين تأخذ النبتة غذاءها في الزراعة المائية؟',['من التربة','من محلول مغذٍّ','من الرمل الجاف'],1,'لا تربة هنا، الغذاء مذاب في الماء.'],
+['أيهما يحتاج تركيز مغذيات أعلى؟',['الخس','الطماطم'],1,'النباتات المثمرة تأكل أكثر من الورقية.'],
+['ما اسم العملية التي يصنع بها النبات غذاءه من الضوء؟',['البناء الضوئي','التبخر','الهضم'],0,'ضوء + ماء + ثاني أكسيد الكربون = سكر وأكسجين.']
+];
+const M=[
+['اجعل كل القياسات خضراء',10,()=>alive().length&&alive().every(p=>!probs(p).length)],
+['ازرع بذرة في حوض فارغ',10,()=>S.stats.planted>=1],
+['احصد أول نبتة',15,()=>S.stats.harvests>=1],
+['احصد نبتة بثلاث نجوم',20,()=>S.stats.three>=1],
+['اجمع 10 معلومات في دفترك',20,()=>S.facts.length>=10],
+['ازرع 3 أنواع مختلفة معًا',25,()=>new Set(alive().map(p=>p.k)).size>=3],
+['احصد طماطم كرزية',50,()=>S.stats.tomato>=1]
+];
+const PHN=['صباح','ظهر','مساء','ليل'],SKY=['#DDF1F5','#E9F6EE','#F5E2CC','#3A566B'],PX=[66,142,218,294];
+const fresh=()=>({v:1,t:0,coins:20,ph:6.8,ec:1.1,water:85,temp:21,pump:true,L:14,cool:0,heat:0,nextEv:60,sel:0,speed:1,
+ pots:[{k:'lettuce',g:.4,h:100,hs:0,ht:0,dead:false},null,null,null],facts:[1],stats:{planted:0,harvests:0,three:0,tomato:0},mission:0,quiz:0});
+let AC=null;
+function tone(f,t0,d,type,v,f2){if(!AC||S.mute)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03);}
+const SFX={tap:()=>tone(520,0,.06,'triangle',.08),
+ water:()=>{tone(900,0,.12,'sine',.12,300);tone(1100,.1,.12,'sine',.1,350);tone(800,.2,.16,'sine',.1,250)},
+ nutr:()=>{tone(300,0,.1,'sine',.12,600);tone(450,.09,.13,'sine',.1,900)},
+ drop:()=>tone(1200,0,.11,'sine',.12,500),
+ ice:()=>{tone(1800,0,.05,'triangle',.1);tone(2200,.06,.05,'triangle',.1);tone(1600,.12,.09,'triangle',.1)},
+ on:()=>tone(440,0,.1,'square',.05,660),off:()=>tone(440,0,.13,'square',.05,220),
+ plant:()=>{tone(392,0,.1,'triangle',.12);tone(523,.09,.15,'triangle',.12)},
+ good:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09,.17,'triangle',.12)),
+ win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.21,'triangle',.13)),
+ coin:()=>{tone(988,0,.08,'square',.05);tone(1319,.07,.22,'square',.05)},
+ alert:()=>{tone(330,0,.15,'sawtooth',.05);tone(262,.16,.23,'sawtooth',.05)},
+ soft:()=>tone(330,0,.28,'sine',.1,247)};
+function sfx(n){try{SFX[n]()}catch(e){}}
+const PRAISE=['أحسنت!','رائع!','ممتاز!','مزارع ماهر!','عمل جميل!','يا سلام!','بطل!'];
+const HAPPY=['كل القياسات ممتازة والنباتات سعيدة. أحسنت!','خزانك مضبوط مثل مزارع المحترفين. استمر!','النباتات تنمو بأقصى سرعتها بفضل عنايتك.','عمل رائع! راقب الأجهزة وستحصد ثلاث نجوم.'];
+function cheer(t){const c=$('#cheer');c.textContent=t||PRAISE[Math.floor(Math.random()*PRAISE.length)];c.classList.remove('on');void c.offsetWidth;c.classList.add('on');}
+function confetti(){const x=$('#fx'),C=['#F2A541','#3FA34D','#2FA8C7','#E4572E','#fff'];let h='';for(let i=0;i<26;i++)h+=`<i style="left:${Math.random()*100}%;background:${C[i%5]};animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`;x.innerHTML=h;setTimeout(()=>x.innerHTML='',2300);}
+const isGreen=()=>alive().length>0&&alive().every(p=>!probs(p).length);
+function greenCheck(){const g=isGreen();if(g&&S.wasGreen===false){cheer();sfx('good');}S.wasGreen=g;}
+let S,sheetKind=null,sheetArg=null,timer=null,toastT=null;
+const alive=()=>S.pots.filter(p=>p&&!p.dead);
+function probs(p){const d=K[p.k],b=[];
+ if(S.ph<5.5||S.ph>6.5)b.push('ph'); if(S.ec<d.ec[0]-.001||S.ec>d.ec[1]+.001)b.push('ec');
+ if(S.water<20)b.push('water'); if(S.temp<18||S.temp>26)b.push('temp');
+ if(!S.pump)b.push('air'); if(S.L<d.li[0]||S.L>d.li[1])b.push('light'); return b;}
+function mix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
+const r1=v=>Math.round(v*10)/10;
+const leaf=(x,y,l,w,a,c)=>`<path d="M0 0Q${r1(w)} ${r1(-l*.45)} 0 ${r1(-l)}Q${r1(-w)} ${r1(-l*.45)} 0 0Z" transform="translate(${r1(x)} ${r1(y)}) rotate(${a})" fill="${c}" stroke="#0b4a25" stroke-opacity=".3" stroke-width=".6"/>`;
+function stem(h,pairs,l,w,c,lean=0){let s=`<path d="M0 0Q${r1(lean*.2)} ${r1(-h*.5)} ${r1(lean)} ${r1(-h)}" stroke="#4F8A3C" stroke-width="${r1(Math.max(1.6,h/26))}" fill="none" stroke-linecap="round"/>`;
+ for(let k=1;k<=pairs;k++){const t=k/(pairs+.5),px=lean*t*t,py=-h*t,z=1-.3*t;s+=leaf(px,py,l*z,w*z,-64,c)+leaf(px,py,l*z,w*z,64,c);}
+ return s+leaf(lean,-h,l*.65,w*.65,-22,c)+leaf(lean,-h,l*.65,w*.65,22,c);}
+function plantSVG(p){const d=K[p.k],g=p.g,s=.2+.8*g,c=p.dead?'#8A6B3D':mix(d.c,'#CDB652',clamp((75-p.h)/60,0,1));let o='';
+ if(g<.07)return `<path d="M0 -6q-1 -7 -6 -9M0 -6q1 -6 6 -8" stroke="#6BBF4A" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+ if(p.k=='lettuce'){const n=5+Math.round(g*8);for(let i=0;i<n;i++){const L=(i%2?30:40)*s;o+=leaf(0,-3,L,L*.44,-76+152*i/(n-1),i%2?mix(c,'#ffffff',.22):c);}}
+ else if(p.k=='basil')o=stem(64*s,1+Math.floor(g*4),21*s,10*s,c);
+ else if(p.k=='mint'){const n=1+Math.floor(g*3);o=stem(50*s,n,15*s,6.5*s,c,-18*s)+stem(48*s,n,15*s,6.5*s,c,18*s)+stem(58*s,n,15*s,6.5*s,c);}
+ else if(p.k=='straw'){for(let i=0;i<5;i++){const a=(-64+32*i)*Math.PI/180,L=(i%2?24:30)*s,ex=Math.sin(a)*L,ey=-Math.cos(a)*L,r=6.5*s;
+   o+=`<path d="M0 -3L${r1(ex)} ${r1(ey)}" stroke="#5E9A45" stroke-width="1.4"/><g fill="${c}" stroke="#0b4a25" stroke-opacity=".3" stroke-width=".5"><circle cx="${r1(ex-r*.8)}" cy="${r1(ey)}" r="${r1(r)}"/><circle cx="${r1(ex+r*.8)}" cy="${r1(ey)}" r="${r1(r)}"/><circle cx="${r1(ex)}" cy="${r1(ey-r)}" r="${r1(r)}"/></g>`;}
+  if(g>.55&&g<.82&&!p.dead)o+=[-10,9].map(x=>`<circle cx="${x}" cy="-12" r="4" fill="#fff"/><circle cx="${x}" cy="-12" r="1.5" fill="#F2C641"/>`).join('');
+  if(g>=.82&&!p.dead){const f=g>.94?'#D93A3A':'#E9B7A0';o+=[-17,15,-3].map((x,i)=>`<path d="M${x} ${-8+i} q7 0 6 7 q-2 7 -6 9 q-4 -2 -6 -9 q-1 -7 6 -7Z" fill="${f}"/><path d="M${x-4} ${-8+i}h8" stroke="#4C9A3F" stroke-width="2" stroke-linecap="round"/>`).join('');}}
+ else{const tom=p.k=='tomato',H=(tom?112:100)*s,n=2+Math.floor(g*4);
+  o=`<path d="M0 0V${r1(-H-8)}" stroke="#B9A58A" stroke-width="1" stroke-dasharray="3 2"/>`+stem(H,n,(tom?25:22)*s,(tom?8:15)*s,c);
+  if(g>.72&&!p.dead)[.3,.5,.72].forEach((t,i)=>{const y=-H*t+6,x=i%2?9:-9;
+   o+=tom?[0,6,3].map((dx,j)=>`<circle cx="${x+(i%2?dx:-dx)}" cy="${r1(y+(j==2?6:0))}" r="4.2" fill="${g>.92?'#E0402E':g>.82?'#F2A541':'#A6CF5F'}"/>`).join('')
+    :`<rect x="${x-3}" y="${r1(y)}" width="6.5" height="${r1(10+14*(g-.72)/.28)}" rx="3.2" fill="#2F7D3B"/>`;});}
+ return `<g transform="scale(1 ${r1(p.dead?.5:.72+.28*p.h/100)})${p.dead?' rotate(14)':''}">${o}</g>`;}
+function draw(){
+ let P='',R='';
+ S.pots.forEach((p,i)=>{const x=PX[i];
+  if(i==S.sel)P+=`<rect x="${x-34}" y="40" width="68" height="110" rx="12" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-dasharray="4 4"/>`;
+  P+=`<g transform="translate(${x} 153)">`;
+  if(p){P+=plantSVG(p);
+   const len=10+48*p.g;for(let j=-2;j<=2;j++)R+=`<path d="M${x+j*3} 164q${j%2?5:-5} ${r1(len/2)} ${j*2} ${r1(len-Math.abs(j)*4)}" stroke="${p.dead?'#9A7B55':'#F7F1DC'}" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".95"/>`;}
+  P+=`<path d="M-14 -5H14L10 12H-10Z" fill="#2B2F33"/><g fill="#B5693A"><circle cx="-7" cy="-6" r="3.2"/><circle cx="0" cy="-7" r="3.4"/><circle cx="7" cy="-6" r="3.2"/></g>`;
+  if(!p)P+=`<g class="ready"><circle cy="-34" r="13" fill="#fff" stroke="#3FA34D" stroke-width="2"/><path d="M-6 -34h12M0 -40v12" stroke="#3FA34D" stroke-width="3" stroke-linecap="round"/></g>`;
+  else if(p.dead)P+=badge('ذبلت','#8A6B3D');
+  else if(p.g>=1)P+=`<g class="ready">${badge('احصدني','#F2A541')}</g>`;
+  else if(probs(p).length)P+=badge('!','#E4572E',1);
+  P+=`</g><rect class="hit" data-pot="${i}" x="${x-36}" y="22" width="72" height="250" fill="transparent"/>`;});
+ $('#pots').innerHTML=P;$('#roots').innerHTML=R;}
+function badge(t,c,small){const w=small?16:46;return `<rect x="${-w/2}" y="-110" width="${w}" height="16" rx="8" fill="${c}"/><text y="-98.5" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Baloo Bhaijaan 2,Tahoma,sans-serif">${t}</text>`;}
+function gauge(id,v,min,max,z0,z1,txt){const e=$(id),pc=x=>clamp((x-min)/(max-min)*100,0,100),st=v<z0-.001?'low':v>z1+.001?'high':'';
+ e.className='g '+st;e.querySelector('.gv').innerHTML=txt;e.querySelector('.gs').textContent=st=='low'?'منخفض':st=='high'?'مرتفع':'مثالي';
+ const z=e.querySelector('.gz');z.style.left=pc(z0)+'%';z.style.width=(pc(z1)-pc(z0))+'%';e.querySelector('.gm').style.left=pc(v)+'%';}
+function refPlant(){const p=S.pots[S.sel];return p&&!p.dead?p:alive()[0];}
+function advice(){const A=alive();
+ if(!S.pots.some(p=>p))return['الأحواض فارغة. اضغط على علامة + لتزرع بذرة.',0];
+ if(S.pots.some(p=>p&&p.dead))return['نبتة ذبلت. اضغط عليها لتعرف السبب ثم اقلعها وازرع غيرها.',1];
+ if(S.water<20)return['الماء قليل جدًا والجذور ستجف! أضف ماء عذبًا.',1];
+ if(!S.pump)return['مضخة الهواء متوقفة. شغّلها، فالجذور تحتاج أكسجينًا.',1];
+ if(S.ph>6.5)return['رقم pH مرتفع، أي أن الماء قلوي. أضف قطرات «خفض pH».',1];
+ if(S.ph<5.5)return['رقم pH منخفض، أي أن الماء حمضي جدًا. أضف «رفع pH».',1];
+ if(S.temp>26)return['الماء حار، والماء الحار قليل الأكسجين. ضع قارورة ثلج.',1];
+ for(const p of A){const d=K[p.k];
+  if(S.ec<d.ec[0])return[`المغذيات قليلة على ال${d.n}. أضف جرعة مغذيات.`,1];
+  if(S.ec>d.ec[1])return[`المغذيات مركّزة أكثر مما يحتمل ال${d.n}. خفّفها بماء عذب.`,1];
+  if(S.L<d.li[0])return[`ال${d.n} يريد ضوءًا أطول: من ${d.li[0]} إلى ${d.li[1]} ساعة.`,1];
+  if(S.L>d.li[1])return[`الضوء طويل على ال${d.n}. قلّل المؤقّت إلى ${d.li[1]} ساعة أو أقل.`,1];}
+ if(A.some(p=>p.g>=1))return['نبتة جاهزة للحصاد! اضغط عليها.',0];
+ if(S.heat>0)return['موجة حر في الخارج. راقب حرارة الماء.',0];
+ return[HAPPY[Math.floor(S.t/8)%HAPPY.length],0];}
+function render(){
+ const ph=S.t%4,on=ph*6<S.L;
+ $('#day').textContent=Math.floor(S.t/4)+1;$('#phase').textContent=PHN[ph];$('#coins').textContent=S.coins;
+ $('#sky').setAttribute('fill',SKY[ph]);$('#glow').setAttribute('opacity',on?.6:0);$('#lamp').setAttribute('fill',on?'#FFE98A':'#33383C');
+ const top=266-S.water*.96;$('#water').setAttribute('y',top);$('#water').setAttribute('height',Math.max(0,267-top));$('#wtop').setAttribute('y',top);
+ $('#water').setAttribute('fill',mix('#2FA8C7','#B9A24A',clamp(S.ec/6,0,.5)));
+ $('#bub').style.display=S.pump&&S.water>12?'':'none';$('#pled').setAttribute('fill',S.pump?'#6BE38A':'#E4572E');
+ draw();
+ const rp=refPlant(),ecz=rp?K[rp.k].ec:[.8,1.4];$('#ecL').textContent='المغذيات EC'+(rp?' · '+K[rp.k].n:'');
+ gauge('#g-ph',S.ph,4,8,5.5,6.5,S.ph.toFixed(1));
+ gauge('#g-ec',S.ec,0,4,ecz[0],ecz[1],S.ec.toFixed(1)+' <small>mS/cm</small>');
+ gauge('#g-wl',S.water,0,100,40,100,Math.round(S.water)+' <small>%</small>');
+ gauge('#g-tp',S.temp,12,34,18,24,S.temp.toFixed(0)+' <small>°C</small>');
+ const [a,bad]=advice();$('#advTxt').textContent=a;$('#adv').className='adv'+(bad?' bad':'');
+ const m=M[S.mission];$('#mNo').textContent=m?'المهمة '+(S.mission+1):'أحسنت!';$('#mTxt').textContent=m?m[0]:'أنهيت كل المهام. أنت مزارع مائي ماهر.';$('#mPay').textContent=m?'+'+m[1]:'★';
+ $('#muteB').textContent=S.mute?'الصوت مغلق':'الصوت يعمل';$('#nbC').textContent=S.facts.length+'/'+F.length;$('#pumpB').setAttribute('aria-pressed',S.pump);$('#Lv').textContent=S.L;
+ document.querySelectorAll('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.speed==S.speed));
+ try{localStorage.setItem('hydro-farm-v1',JSON.stringify(S))}catch(e){}
+}
+function toast(t,x){$('#tT').textContent=t;$('#tX').textContent=x;$('#toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').classList.remove('on'),8000);}
+function fact(key){const id=(FQ[key]||[]).find(i=>!S.facts.includes(i));if(id){S.facts.push(id);toast('معلومة جديدة في دفترك',F[id-1]);}}
+function missions(){const m=M[S.mission];if(m&&m[2]()){S.coins+=m[1];S.mission++;cheer('أنجزت المهمة!');confetti();sfx('win');if(!$('#toast').classList.contains('on'))toast('أنجزت المهمة!',m[0]+' · ربحت '+m[1]+' قطعة');}}
+function tick(){
+ S.t++;const A=alive(),sz=A.reduce((s,p)=>s+.3+.7*p.g,0);
+ S.water=clamp(S.water-(.3*sz*(S.temp>26?1.5:1)+.08),0,100);
+ S.ec=clamp(S.ec-.008*sz,0,6);if(A.length)S.ph=clamp(S.ph+.012+(Math.random()-.5)*.006,3.5,8.5);
+ if(S.heat>0)S.heat--;if(S.cool>0)S.cool--;
+ const tg=21+[-1.5,0,2,.5][S.t%4]+(S.heat>0?7:0)-(S.cool>0?6:0);S.temp+=(tg-S.temp)*.2;
+ A.forEach(p=>{const b=probs(p).length;if(p.g<1)p.g=Math.min(1,p.g+Math.max(0,1-.25*b)/(K[p.k].days*4));
+  p.h=clamp(p.h+(b?-1.5*b-(S.water<=0?6:0):2),0,100);p.hs+=p.h;p.ht++;if(p.g>=1&&!p.rdy){p.rdy=1;cheer('جاهزة للحصاد!');sfx('good');}
+  if(p.h<=0){p.dead=true;sfx('soft');toast('لا بأس','كل مزارع تذبل له نبتة أحيانًا. اضغط عليها لتعرف ما كان ينقصها، ثم جرّب من جديد.');}});
+ if(isGreen()){S.streak=(S.streak||0)+1;if(S.streak%20==0){S.coins+=5;sfx('coin');toast('سلسلة رائعة!',(S.streak/4)+' أيام والقياسات كلها خضراء. نباتاتك تشكرك، وهذه 5 قطع هدية.');}}else S.streak=0;
+ if(S.t>=S.nextEv){S.nextEv=S.t+44+Math.floor(Math.random()*40);
+  if(Math.random()<.55){S.heat=24;sfx('alert');toast('موجة حر!','ارتفعت الحرارة في الخارج وسيسخن الماء. جهّز قارورة الثلج.');}
+  else{S.pump=false;sfx('alert');toast('انقطعت الكهرباء لحظة','توقفت مضخة الهواء. أعد تشغيلها حتى تتنفس الجذور.');}}
+ if(S.t%32==0)fact('time');
+ missions();greenCheck();render();if(sheetKind=='plant')openPlant(sheetArg);}
+function loop(){clearTimeout(timer);if(S.speed>0)timer=setTimeout(()=>{if(!sheetKind||sheetKind=='plant')tick();loop();},1000/S.speed);}
+const ACT={
+ water(){const o=S.water,n=Math.min(100,o+20);if(n==o)return toast('الخزان ممتلئ','لا يتسع لماء أكثر.');S.ec=S.ec*Math.max(o,5)/Math.max(n,5);S.ph+=(7-S.ph)*.1;S.water=n;sfx('water');fact('water');},
+ nutr(){S.ec=Math.min(6,S.ec+.3);S.ph-=.1;sfx('nutr');fact('nutr');},
+ phd(){S.ph=Math.max(3.5,S.ph-.3);sfx('drop');fact('ph');},phu(){S.ph=Math.min(8.5,S.ph+.3);sfx('drop');fact('ph');},
+ ice(){S.cool=20;S.temp-=2;sfx('ice');fact('ice');},
+ pump(){S.pump=!S.pump;sfx(S.pump?'on':'off');fact('pump');},
+ mute(){S.mute=!S.mute;sfx('tap');},
+ Lm(){sfx('tap');S.L=Math.max(6,S.L-1);fact('light');},Lp(){sfx('tap');S.L=Math.min(22,S.L+1);fact('light');},
+ notebook(){open('nb',`<h2>دفتر المعلومات <span class="num">${S.facts.length}/${F.length}</span></h2>`+F.map((f,i)=>S.facts.includes(i+1)?`<div class="fact">${f}</div>`:`<div class="fact lock">؟ معلومة لم تكتشفها بعد</div>`).join(''));},
+ help(){open('help',`<h2>كيف ألعب؟</h2><p>أنت مسؤول عن خزان زراعة مائية. النباتات تعيش في سلال، وجذورها تتدلى في ماء فيه غذاؤها.</p>
+ <p><b>راقب الأجهزة الأربعة.</b> الشريط الأخضر هو المجال المثالي، والخط الأبيض هو القراءة الحالية. أبقِ الخط داخل الأخضر.</p>
+ <p><b>النباتات تشرب وتأكل.</b> مع الأيام ينقص الماء وتقل المغذيات ويرتفع pH. أضف ما يلزم من الأزرار في الأسفل.</p>
+ <p><b>اضغط على أي حوض</b> لتزرع بذرة، أو لترى حاجات النبتة وتحصدها. نبتة صحتها عالية تعطيك نجومًا وقطعًا أكثر، وبالقطع تشتري بذورًا جديدة.</p>
+ <p><small>الأرقام هنا قريبة من أرقام المزارع الحقيقية، وتختلف قليلًا بحسب الصنف ومرحلة النمو. الوقت في اللعبة أسرع: اليوم يمر في ثوانٍ.</small></p>
+ <div class="row"><button class="btn sec" data-act="reset">ابدأ مزرعة جديدة</button></div>`);},
+ reset(e){if(e.dataset.sure){S=fresh();close();}else{e.dataset.sure=1;e.textContent='متأكد؟ اضغط مرة ثانية';e.className='btn warn';return 1;}},
+ close(){close();}
+};
+function open(kind,html,arg){sheetKind=kind;sheetArg=arg;$('#sheet').innerHTML='<button class="x" data-act="close">إغلاق</button>'+html;$('#back').classList.add('on');}
+function close(){sheetKind=null;$('#back').classList.remove('on');render();}
+function openShop(i){open('shop',`<h2>اختر بذرة للحوض ${i+1}</h2><p>معك <b class="num">${S.coins}</b> قطعة. كل نبتة لها تركيز مغذيات تحبه، فاختر نباتات تتشابه في حاجاتها.</p>`+
+ Object.entries(K).map(([k,d])=>`<div class="seed"><b>${d.n}</b><button class="btn" data-plant="${k}" ${S.coins<d.price?'disabled':''}>${d.price?'ازرع · '+d.price:'ازرع مجانًا'}</button><small>${d.tip}. الحصاد بعد ${d.days} يومًا · EC <span class="num">${d.ec[0]}–${d.ec[1]}</span> · ضوء <span class="num">${d.li[0]}–${d.li[1]}</span> ساعة · الربح حتى ${d.pay}</small></div>`).join(''),i);}
+function openPlant(i){const p=S.pots[i];if(!p)return close();const d=K[p.k],b=probs(p),day=Math.round(p.g*d.days);
+ const st=p.g<.07?'بذرة تنبت':p.g<.3?'شتلة صغيرة':p.g<.7?'نمو الأوراق':p.g<1?(d.days>50?'إزهار وإثمار':'تكتمل'):'جاهزة للحصاد';
+ const row=(k,l,ideal,cur)=>`<i class="${b.includes(k)?'no':''}">${b.includes(k)?'!':'✓'}</i><span>${l} <small>المثالي ${ideal}</small></span><b class="num">${cur}</b>`;
+ open('plant',`<h2>${d.n} · ${p.dead?'ذبلت':st}</h2>
+ <div><small>النمو: اليوم ${day} من ${d.days}</small><div class="bar"><i style="width:${p.g*100}%"></i></div></div>
+ <div><small>الصحة ${Math.round(p.h)}%</small><div class="bar"><i style="width:${p.h}%;background:${p.h>60?'var(--leaf)':p.h>30?'var(--amber)':'var(--alert)'}"></i></div></div>
+ <div class="need">${row('ph','الحموضة pH','<span class="num">5.5–6.5</span>',S.ph.toFixed(1))}${row('ec','المغذيات EC',`<span class="num">${d.ec[0]}–${d.ec[1]}</span>`,S.ec.toFixed(1))}${row('water','الماء','فوق <span class="num">20%</span>',Math.round(S.water)+'%')}${row('temp','الحرارة','<span class="num">18–26°</span>',S.temp.toFixed(0)+'°')}${row('air','الأكسجين','المضخة تعمل',S.pump?'تعمل':'متوقفة')}${row('light','الضوء',`<span class="num">${d.li[0]}–${d.li[1]}</span> ساعة`,S.L)}</div>
+ ${p.dead?'<p>ذبلت لأن حاجاتها بقيت ناقصة مدة طويلة. العلامات الحمراء تخبرك بما كان ينقصها.</p>':b.length?'<p>أصلح العلامات الحمراء حتى تعود النبتة للنمو بكامل سرعتها.</p>':'<p>كل حاجاتها متوفرة، وهي تنمو بأقصى سرعة.</p>'}
+ <div class="row">${p.g>=1&&!p.dead?`<button class="btn" data-harvest="${i}">احصدها الآن</button>`:''}<button class="btn sec" data-remove="${i}">اقلع النبتة</button></div>`,i);}
+function harvest(i){const p=S.pots[i],d=K[p.k],avg=p.ht?p.hs/p.ht:p.h,st=avg>=85?3:avg>=65?2:1,pay=Math.round(d.pay*[.5,.75,1][st-1]);
+ S.coins+=pay;S.stats.harvests++;if(st==3)S.stats.three++;if(p.k=='tomato')S.stats.tomato++;S.pots[i]=null;
+ const id=(FQ.harvest).find(x=>!S.facts.includes(x));if(id)S.facts.push(id);
+ const q=Q[S.quiz%Q.length];q.done=0;S.quiz++;sfx(st==3?'win':'good');confetti();missions();render();cheer(st==3?'محصول ممتاز!':'حصاد جميل!');
+ open('quiz',`<h2>حصدت ال${d.n}!</h2><div class="stars">${'★'.repeat(st)}<s>${'★'.repeat(3-st)}</s></div><p>ربحت <b class="num">${pay}</b> قطعة. ${st==3?'محصول ممتاز، بقيت النبتة سعيدة طوال عمرها.':'بداية جيدة! أبقِ القياسات خضراء مدة أطول وستحصل على نجوم أكثر في المرة القادمة.'}</p>
+ <h2 style="font-size:19px">سؤال المزارع · 10 قطع</h2><p><b>${q[0]}</b></p>${q[1].map((o,j)=>`<button class="opt" data-ans="${j}">${o}</button>`).join('')}<p id="qx"></p>`,q);}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act],[data-pot],[data-speed],[data-plant],[data-harvest],[data-remove],[data-ans],#toast,#back');if(!t)return;
+ if(t.id=='toast')return t.classList.remove('on');
+ if(t.id=='back'){if(e.target===t)close();return;}
+ const D=t.dataset;
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(x){}}
+ if(AC&&AC.state=='suspended')AC.resume().catch(()=>{});
+ if(D.act){if(ACT[D.act](t))return;if(D.act=='notebook'||D.act=='help'||D.act=='close')return;}
+ else if(D.speed!=null){S.speed=+D.speed;loop();}
+ else if(D.pot!=null){const i=+D.pot;S.sel=i;render();return S.pots[i]?openPlant(i):openShop(i);}
+ else if(D.plant){const d=K[D.plant],i=sheetArg;if(S.coins<d.price)return;S.coins-=d.price;
+  const others=alive().map(p=>K[p.k]);S.pots[i]={k:D.plant,g:0,h:100,hs:0,ht:0,dead:false};S.stats.planted++;S.sel=i;sfx('plant');
+  const lo=Math.max(d.ec[0],...others.map(o=>o.ec[0])),hi=Math.min(d.ec[1],...others.map(o=>o.ec[1]));
+  close();if(lo>hi){if(!S.facts.includes(18))fact('mix');else toast('انتبه','نباتاتك تحتاج تراكيز مغذيات مختلفة، ولن ترضى كلها في خزان واحد.');}else fact('plant');}
+ else if(D.harvest)return harvest(+D.harvest);
+ else if(D.remove){S.pots[+D.remove]=null;close();}
+ else if(D.ans!=null){const q=sheetArg;if(!q||q.done)return;q.done=1;const ok=+D.ans==q[2];
+  document.querySelectorAll('.opt').forEach((b,j)=>{if(j==q[2])b.classList.add('ok');else if(j==+D.ans)b.classList.add('no');});
+  if(ok){S.coins+=10;sfx('coin');}else sfx('soft');$('#qx').innerHTML=`<b>${ok?PRAISE[S.quiz%PRAISE.length]+' إجابة صحيحة، +10 قطع.':'محاولة جيدة! الآن عرفت الجواب:'}</b> ${q[3]}`;return;}
+ missions();greenCheck();render();
+});
+function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem('hydro-farm-v1'))}catch(e){}
+ S=d&&d.v?d:saved&&saved.v?saved:fresh();Q.forEach(q=>delete q.done);S.wasGreen=isGreen();render();loop();}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
