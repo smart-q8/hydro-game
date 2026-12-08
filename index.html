@@ -2,7 +2,11 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E6F2EC">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مزرعتي المائية">
 <title>مزرعتي المائية</title>
 <meta name="claude:search" content="لعبة تعليمية عربية للأطفال عن الزراعة المائية (هيدروبونيك). يدير اللاعب خزان زراعة مائية حقيقي القياسات: يضبط pH وتركيز المغذيات EC ومستوى الماء والحرارة والهواء والإضاءة، يزرع الخس والريحان والطماطم ويحصدها، ويجمع معلومات علمية ويجيب عن أسئلة، مع أصوات وعبارات تشجيع. Hydroponics farm simulation game for kids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,9 +126,9 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
 <section class="gauges" aria-label="أجهزة القياس">
   <div class="g" id="g-ph"><div class="gl">الحموضة pH</div><div class="gs">مرتفع</div><div class="gv">6.8</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
-  <div class="g" id="g-ec"><div class="gl" id="ecL">المغذيات EC</div><div class="gs">مثالي</div><div class="gv">1.1</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
-  <div class="g" id="g-wl"><div class="gl">مستوى الماء</div><div class="gs">مثالي</div><div class="gv">85</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
-  <div class="g" id="g-tp"><div class="gl">حرارة الماء</div><div class="gs">مثالي</div><div class="gv">21</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+  <div class="g" id="g-ec"><div class="gl" id="ecL">الغذاء EC</div><div class="gs">مثالي</div><div class="gv">1.1</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+  <div class="g" id="g-wl"><div class="gl">الماء</div><div class="gs">مثالي</div><div class="gv">85</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
+  <div class="g" id="g-tp"><div class="gl">الحرارة</div><div class="gs">مثالي</div><div class="gv">21</div><div class="gb"><i class="gz"></i><i class="gm"></i></div></div>
 </section>
 
 <style>
@@ -181,6 +185,44 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .opt.ok{background:#DDF5E3;border-color:var(--leaf)}.opt.no{background:#FFE6DD;border-color:var(--alert)}
 .stars{font-size:26px;letter-spacing:3px;color:var(--amber);direction:ltr}
 .stars s{text-decoration:none;color:var(--line)}
+</style>
+<style>
+/* لمس: لا تكبير بالنقر المزدوج ولا تحديد نص، واحترام حواف الشاشة */
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+.app{padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.speed button{min-height:34px;padding:3px 12px}.nb button{min-height:32px}
+.step button{width:36px;height:36px}
+.sheet{padding-bottom:max(24px,env(safe-area-inset-bottom))}.sheet .x{min-height:36px}.btn,.opt{min-height:44px}
+@media (max-width:599px){
+ .app{gap:8px}.top h1{font-size:24px}
+ .gauges{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .g{grid-template-columns:minmax(0,1fr);padding:6px 7px 8px;border-radius:12px}
+ .gl{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn{display:none}
+ .gs{justify-self:start;font-size:10.5px;padding:0 6px}
+ .gv{font-size:19px}.gv small{display:none}
+ .ctl>div,.ctl>button{font-size:13px;padding:5px 8px}
+}
+@media (min-width:600px) and (orientation:portrait){
+ .app{max-width:800px;font-size:18px;gap:14px;padding:max(18px,env(safe-area-inset-top)) max(28px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+ .gauges{grid-template-columns:repeat(4,minmax(0,1fr))}.g{grid-template-columns:minmax(0,1fr)}.gs{justify-self:start}.pn{display:none}.gv small{font-size:12px}
+ .adv p{font-size:19px}.mission{padding:12px 16px}
+}
+@media (min-width:760px) and (orientation:landscape){
+ .app{max-width:1120px;font-size:17px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:repeat(6,auto) 1fr;
+  grid-template-areas:"top top" "scene mission" "scene adv" "scene gauges" "scene ctl" "scene acts" "scene .";gap:12px 20px;align-items:start;
+  padding:max(16px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+ .top{grid-area:top}.mission{grid-area:mission}.scene{grid-area:scene;background:#DDF1F5}.adv{grid-area:adv}.gauges{grid-area:gauges}.ctl{grid-area:ctl}.acts{grid-area:acts}
+ .scene svg{max-height:calc(100dvh - 110px)}
+}
+@media (min-width:600px) and (orientation:portrait),(min-width:760px) and (orientation:landscape){
+ .top h1{font-size:36px}.pill{font-size:16px;padding:5px 14px}.speed button{font-size:15px;min-height:40px;padding:4px 16px}
+ .nb button{font-size:15px;min-height:38px;padding:4px 14px}
+ .gv{font-size:32px}.gl{font-size:14px}.gs{font-size:13px}
+ .ctl>div,.ctl>button{font-size:15px;padding:10px 12px}.step button{width:40px;height:40px}
+ .acts button{font-size:14px;padding:10px 4px 8px}.acts i{font-size:30px}.acts small{font-size:12px}
+ #cheer{font-size:64px}
+ .back{align-items:center}.sheet{max-width:580px;border-radius:22px;max-height:88%;font-size:17px}
+}
 </style>
 <div class="toast" id="toast" role="status"><b id="tT">معلومة جديدة</b><span id="tX"></span></div>
 <div class="back" id="back"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -337,7 +379,7 @@ function render(){
  $('#water').setAttribute('fill',mix('#2FA8C7','#B9A24A',clamp(S.ec/6,0,.5)));
  $('#bub').style.display=S.pump&&S.water>12?'':'none';$('#pled').setAttribute('fill',S.pump?'#6BE38A':'#E4572E');
  draw();
- const rp=refPlant(),ecz=rp?K[rp.k].ec:[.8,1.4];$('#ecL').textContent='المغذيات EC'+(rp?' · '+K[rp.k].n:'');
+ const rp=refPlant(),ecz=rp?K[rp.k].ec:[.8,1.4];$('#ecL').innerHTML='الغذاء EC'+(rp?'<span class="pn"> · '+K[rp.k].n+'</span>':'');
  gauge('#g-ph',S.ph,4,8,5.5,6.5,S.ph.toFixed(1));
  gauge('#g-ec',S.ec,0,4,ecz[0],ecz[1],S.ec.toFixed(1)+' <small>mS/cm</small>');
  gauge('#g-wl',S.water,0,100,40,100,Math.round(S.water)+' <small>%</small>');
