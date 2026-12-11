@@ -422,7 +422,8 @@ function tick(){
   else{S.pump=false;sfx('alert');toast('انقطعت الكهرباء لحظة','توقفت مضخة الهواء. أعد تشغيلها حتى تتنفس الجذور.');}}
  if(S.t%32==0)fact('time');
  missions();greenCheck();render();if(sheetKind=='plant')openPlant(sheetArg);}
-function loop(){clearTimeout(timer);if(S.speed>0)timer=setTimeout(()=>{if(!sheetKind||sheetKind=='plant')tick();loop();},1000/S.speed);}
+const TICK_MS=2000; // مدة الخطوة بالسرعة العادية؛ «سريع» نصفها
+function loop(){clearTimeout(timer);if(S.speed>0)timer=setTimeout(()=>{if(!sheetKind||sheetKind=='plant')tick();loop();},TICK_MS/S.speed);}
 const ACT={
  water(){const o=S.water,n=Math.min(100,o+20);if(n==o)return toast('الخزان ممتلئ','لا يتسع لماء أكثر.');S.ec=S.ec*Math.max(o,5)/Math.max(n,5);S.ph+=(7-S.ph)*.1;S.water=n;sfx('water');fact('water');},
  nutr(){S.ec=Math.min(6,S.ec+.3);S.ph-=.1;sfx('nutr');fact('nutr');},
